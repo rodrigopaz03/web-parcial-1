@@ -1,3 +1,4 @@
+import EpisodeForm from "./_components/episodeForm";
 import EpidodesList from "./_components/episodesList";
 import Favorites from "./_components/favorites";
 
@@ -18,7 +19,7 @@ export default function Page() {
 
         <section className="border p-4 flex-1">
           <h2 className="font-bold mb-2">CREATE EPISODE</h2>
-          
+          <EpisodeForm />
         </section>
       </div>
     </main>

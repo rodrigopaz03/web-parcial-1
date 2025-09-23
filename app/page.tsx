@@ -7,7 +7,7 @@ export default function Page() {
   return (
     <main className="h-screen grid grid-cols-3 gap-4 p-4">
       <section className="col-span-2 border p-4">
-        <h2 className="font-bold mb-2">RICKY Y MORTYS'S EPISODES</h2>
+        <h2 className="font-bold mb-2">RICKY Y MORTYS EPISODES</h2>
           <EpidodesList />
       </section>
 

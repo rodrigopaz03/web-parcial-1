@@ -7,72 +7,50 @@ import type { Episode, Character } from './episodesList'
 type Saved = {
   id: string
   title: string
-  characters: string 
+  characters: string
   createdAt: string
+}
+
+type ApiCharacter = {
+  id: number
+  name: string
+  image: string
 }
 
 export default function UserEpisodesList() {
   const [episodes, setEpisodes] = useState<Episode[]>([])
-  const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    const load = async () => {
-      try {
-        const raw: Saved[] = JSON.parse(localStorage.getItem('episodes') || '[]')
-        // Para cada entrega, buscamos los 5 personajes de una (endpoint permite array)
-        const mapped = await Promise.all(
-          raw.map(async (e, idx) => {
-            const ids = e.characters.split('-').map((n) => Number(n.trim()))
-            const url = `https://rickandmortyapi.com/api/character/${ids.join(',')}`
-            const res = await fetch(url, { cache: 'no-store' })
-            const data = await res.json()
-            const chars: Character[] = (Array.isArray(data) ? data : [data]).map((c: any) => ({
-              id: c.id,
-              name: c.name,
-              image: c.image,
-            }))
-            // Armamos un Episode compatible con EpisodeCard
-            const ep: Episode = {
-              id: Number(e.id) || Number(idx + 10_000), // evitar colisión con API
-              name: e.title,
-              episode: '', // no aplica en entregas del form
-              characters: chars,
-              date: new Date(e.createdAt).toLocaleDateString(),
-              air_date: null as any,
-            }
-            return ep
+    const raw: Saved[] = JSON.parse(localStorage.getItem('episodes') || '[]')
+
+    Promise.all(
+      raw.map(async (e, idx) => {
+        const ids = e.characters.split('-').join(',')
+        const res = await fetch(
+          `https://rickandmortyapi.com/api/character/${ids}`,
+          { cache: 'no-store' }
+        )
+        const data: ApiCharacter | ApiCharacter[] = await res.json()
+        const chars: Character[] = (Array.isArray(data) ? data : [data]).map(
+          (c) => ({
+            id: c.id,
+            name: c.name,
+            image: c.image,
           })
         )
-        setEpisodes(mapped)
-      } catch (_) {
-        setEpisodes([])
-      } finally {
-        setLoading(false)
-      }
-    }
-    load()
+        return {
+          id: Number(e.id) || idx + 10000,
+          name: e.title,
+          episode: '',
+          characters: chars,
+          date: new Date(e.createdAt).toLocaleDateString(),
+          air_date: '',
+        }
+      })
+    ).then(setEpisodes)
   }, [])
 
-  if (loading) {
-    return (
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {Array.from({ length: 3 }).map((_, i) => (
-          <div
-            key={i}
-            className="h-48 animate-pulse rounded-xl border border-zinc-200 bg-zinc-100"
-          />
-        ))}
-      </div>
-    )
-  }
-
-  if (!episodes.length) {
-    return (
-      <p className="text-sm text-zinc-500">
-        Aún no tienes entregas guardadas. Crea una en el formulario.
-      </p>
-    )
-  }
+  if (!episodes.length) return null
 
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">

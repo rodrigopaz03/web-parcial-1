@@ -1,8 +1,14 @@
 import EpisodeCard from './episodeCard'
-import UserEpisodesList from './userEpisodesList' // Si tu archivo se llama "UserEpisodesList.tsx", cambia a './UserEpisodesList'
+import UserEpisodesList from './userEpisodesList'
+
+export interface Character {
+  id: number
+  name: string
+  image: string
+}
 
 export interface Episode {
-  air_date: any
+  air_date: string
   id: number
   name: string
   episode: string
@@ -10,7 +16,15 @@ export interface Episode {
   date: string
 }
 
-export interface Character {
+type ApiEpisode = {
+  id: number
+  name: string
+  episode: string
+  air_date: string
+  characters: string[]
+}
+
+type ApiCharacter = {
   id: number
   name: string
   image: string
@@ -21,29 +35,22 @@ export default async function EpisodesList() {
     cache: 'no-store',
   })
   const data = await response.json()
-  const data2 = data['results']
+  const data2: ApiEpisode[] = data.results as ApiEpisode[]
 
   const episodes: Episode[] = await Promise.all(
-    data2.map(async (episode: any) => {
-      // Tomamos SOLO 5 personajes y pedimos todos en una sola llamada
-      const ids = episode.characters
-        .slice(0, 5)
-        .map((url: string) => url.split('/').pop())
-        .filter(Boolean)
-        .join(',')
-
-      const resChars = await fetch(
-        `https://rickandmortyapi.com/api/character/${ids}`,
-        { cache: 'no-store' }
-      )
-
-      const payload = await resChars.json()
-      const characters: Character[] = (Array.isArray(payload) ? payload : [payload]).map(
-        (c: any) => ({
-          id: c.id,
-          name: c.name,
-          image: c.image,
-        })
+    data2.map(async (episode: ApiEpisode) => {
+      const characters: Character[] = await Promise.all(
+        episode.characters
+          .slice(0, 5) 
+          .map(async (characterUrl: string) => {
+            const dataChar = await fetch(characterUrl, { cache: 'no-store' })
+            const char: ApiCharacter = await dataChar.json()
+            return {
+              id: char.id,
+              name: char.name,
+              image: char.image,
+            }
+          })
       )
 
       return {
@@ -59,7 +66,7 @@ export default async function EpisodesList() {
 
   return (
     <div className="space-y-10">
-      {/* Sección API */}
+    
       <section>
         <h2 className="mb-4 text-xl font-bold">Episodios (API)</h2>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -69,9 +76,8 @@ export default async function EpisodesList() {
         </div>
       </section>
 
-      {/* Sección entregas del form */}
       <section>
-        <h2 className="mb-4 text-xl font-bold"></h2>
+        <h2 className="mb-4 text-xl font-bold">Tus entregas</h2>
         <UserEpisodesList />
       </section>
     </div>

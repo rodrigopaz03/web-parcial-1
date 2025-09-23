@@ -71,7 +71,7 @@ export default async function EpisodesList() {
 
       {/* Sección entregas del form */}
       <section>
-        <h2 className="mb-4 text-xl font-bold">Tus entregas</h2>
+        <h2 className="mb-4 text-xl font-bold"></h2>
         <UserEpisodesList />
       </section>
     </div>

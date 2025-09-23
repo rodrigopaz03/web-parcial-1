@@ -1,5 +1,5 @@
 import EpisodeCard from './episodeCard'
-import UserEpisodesList from './userEpisodesList'
+import UserEpisodesList from './userEpisodesList' // Si tu archivo se llama "UserEpisodesList.tsx", cambia a './UserEpisodesList'
 
 export interface Episode {
   air_date: any
@@ -25,17 +25,27 @@ export default async function EpisodesList() {
 
   const episodes: Episode[] = await Promise.all(
     data2.map(async (episode: any) => {
-      const characters: Character[] = await Promise.all(
-        episode.characters.map(async (character: string) => {
-          const dataChar = await fetch(character, { cache: 'no-store' })
-          const char = await dataChar.json()
-          return {
-            id: char.id,
-            name: char.name,
-            image: char.image,
-          }
+      // Tomamos SOLO 5 personajes y pedimos todos en una sola llamada
+      const ids = episode.characters
+        .slice(0, 5)
+        .map((url: string) => url.split('/').pop())
+        .filter(Boolean)
+        .join(',')
+
+      const resChars = await fetch(
+        `https://rickandmortyapi.com/api/character/${ids}`,
+        { cache: 'no-store' }
+      )
+
+      const payload = await resChars.json()
+      const characters: Character[] = (Array.isArray(payload) ? payload : [payload]).map(
+        (c: any) => ({
+          id: c.id,
+          name: c.name,
+          image: c.image,
         })
       )
+
       return {
         id: episode.id,
         name: episode.name,

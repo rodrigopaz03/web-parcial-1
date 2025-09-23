@@ -6,9 +6,16 @@ import { toast } from 'sonner'
 export default function Favorites() {
   const [favorites, setFavorites] = useState<Episode[]>([])
 
-  useEffect(() => {
-    const stored = JSON.parse(localStorage.getItem('favorites') || '[]')
+  const load = () => {
+    const stored: Episode[] = JSON.parse(localStorage.getItem('favorites') || '[]')
     setFavorites(stored)
+  }
+
+  useEffect(() => {
+    load()
+    const onChanged = () => load()
+    window.addEventListener('favorites:changed', onChanged)
+    return () => window.removeEventListener('favorites:changed', onChanged)
   }, [])
 
   const removeFavorite = (id: number) => {
@@ -16,6 +23,7 @@ export default function Favorites() {
     setFavorites(updated)
     localStorage.setItem('favorites', JSON.stringify(updated))
     toast.info('Eliminado de favoritos')
+    window.dispatchEvent(new Event('favorites:changed'))
   }
 
   if (!favorites.length) {
@@ -30,10 +38,7 @@ export default function Favorites() {
     <div className="rounded-xl border border-zinc-200 bg-white">
       <div className="divide-y">
         {favorites.map((fav) => (
-          <div
-            key={fav.id}
-            className="flex items-center justify-between gap-4 p-3"
-          >
+          <div key={fav.id} className="flex items-center justify-between gap-4 p-3">
             <div>
               <div className="font-medium">{fav.name}</div>
               <div className="text-xs text-zinc-500">{fav.date}</div>

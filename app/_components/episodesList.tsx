@@ -68,7 +68,6 @@ export default async function EpisodesList() {
     <div className="space-y-10">
     
       <section>
-        <h2 className="mb-4 text-xl font-bold">Episodios (API)</h2>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {episodes.map((episode: Episode) => (
             <EpisodeCard key={episode.id} {...episode} />
@@ -77,7 +76,6 @@ export default async function EpisodesList() {
       </section>
 
       <section>
-        <h2 className="mb-4 text-xl font-bold">Tus entregas</h2>
         <UserEpisodesList />
       </section>
     </div>

@@ -12,6 +12,7 @@ const EpisodeCard = (episode: Episode) => {
       existing.push(episode)
       localStorage.setItem('favorites', JSON.stringify(existing))
       toast.success('Añadido a favoritos')
+      window.dispatchEvent(new Event('favorites:changed'))
     } else {
       toast.info('Ya está en favoritos')
     }

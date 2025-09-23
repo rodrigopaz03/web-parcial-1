@@ -45,6 +45,7 @@ export default function EpisodeForm() {
     }
 
     localStorage.setItem('episodes', JSON.stringify([...existing, entry]))
+    window.dispatchEvent(new Event('episodes:changed'))
     setSavedOk(true)
     toast.success('Episodio guardado') 
 
@@ -68,7 +69,6 @@ export default function EpisodeForm() {
           )}
         </div>
 
-        {/* Personajes */}
         <div>
           <label className="block font-medium mb-2">IDs de Personajes</label>
           <input
@@ -84,7 +84,6 @@ export default function EpisodeForm() {
           )}
         </div>
 
-        {/* Botón de envío */}
         <button
           type="submit"
           disabled={isSubmitting}

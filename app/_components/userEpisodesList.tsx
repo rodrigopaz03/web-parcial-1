@@ -3,21 +3,41 @@ import { useEffect, useState } from 'react'
 import EpisodeCard from './episodeCard'
 import type { Episode, Character } from './episodesList'
 
+type Saved = {
+  id: string
+  title: string
+  characters: string
+  createdAt: string
+}
+
+type ApiCharacter = {
+  id: number
+  name: string
+  image: string
+}
+
 export default function UserEpisodesList() {
   const [episodes, setEpisodes] = useState<Episode[]>([])
 
   const load = async () => {
-    const raw = JSON.parse(localStorage.getItem('episodes') || '[]') as {
-      id: string; title: string; characters: string; createdAt: string
-    }[]
+    const raw: Saved[] = JSON.parse(localStorage.getItem('episodes') || '[]')
 
     const mapped: Episode[] = await Promise.all(
       raw.map(async (e, idx) => {
         const ids = e.characters.split('-').join(',')
-        const res = await fetch(`https://rickandmortyapi.com/api/character/${ids}`, { cache: 'no-store' })
-        const data = await res.json()
-        const arr = Array.isArray(data) ? data : [data]
-        const chars: Character[] = arr.map((c: any) => ({ id: c.id, name: c.name, image: c.image }))
+
+        const res = await fetch(
+          `https://rickandmortyapi.com/api/character/${ids}`,
+          { cache: 'no-store' }
+        )
+        const data: ApiCharacter | ApiCharacter[] = await res.json()
+        const arr: ApiCharacter[] = Array.isArray(data) ? data : [data]
+
+        const chars: Character[] = arr.map((c: ApiCharacter) => ({
+          id: c.id,
+          name: c.name,
+          image: c.image,
+        }))
 
         return {
           id: Number(e.id) || idx + 10000,
@@ -29,6 +49,7 @@ export default function UserEpisodesList() {
         }
       })
     )
+
     setEpisodes(mapped)
   }
 

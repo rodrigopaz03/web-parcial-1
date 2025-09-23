@@ -13,45 +13,39 @@ export default function Favorites() {
 
   useEffect(() => {
     load()
-    const onChanged = () => load()
-    window.addEventListener('favorites:changed', onChanged)
-    return () => window.removeEventListener('favorites:changed', onChanged)
+    const handler = () => load()
+    window.addEventListener('favorites:changed', handler)
+    return () => window.removeEventListener('favorites:changed', handler)
   }, [])
 
   const removeFavorite = (id: number) => {
-    const updated = favorites.filter((fav) => fav.id !== id)
+    const updated = favorites.filter((f) => f.id !== id)
     setFavorites(updated)
     localStorage.setItem('favorites', JSON.stringify(updated))
-    toast.info('Eliminado de favoritos')
     window.dispatchEvent(new Event('favorites:changed'))
+    toast.info('Eliminado de favoritos')
   }
 
   if (!favorites.length) {
-    return (
-      <div className="rounded-xl border border-zinc-200 bg-white p-4 text-sm text-zinc-500">
-        Aún no tienes favoritos.
-      </div>
-    )
+    return <p className="text-sm text-gray-500">Aún no tienes favoritos.</p>
   }
 
   return (
-    <div className="rounded-xl border border-zinc-200 bg-white">
-      <div className="divide-y">
-        {favorites.map((fav) => (
-          <div key={fav.id} className="flex items-center justify-between gap-4 p-3">
-            <div>
-              <div className="font-medium">{fav.name}</div>
-              <div className="text-xs text-zinc-500">{fav.date}</div>
-            </div>
-            <button
-              onClick={() => removeFavorite(fav.id)}
-              className="rounded-lg bg-red-500 px-3 py-1.5 text-sm font-medium text-white hover:bg-red-600"
-            >
-              Eliminar
-            </button>
+    <div className="border rounded">
+      {favorites.map((fav) => (
+        <div key={fav.id} className="flex items-center justify-between p-2 border-b last:border-b-0">
+          <div>
+            <p className="font-medium">{fav.name}</p>
+            <p className="text-xs text-gray-500">{fav.date}</p>
           </div>
-        ))}
-      </div>
+          <button
+            onClick={() => removeFavorite(fav.id)}
+            className="text-sm px-2 py-1 rounded bg-red-500 text-white hover:bg-red-600"
+          >
+            Eliminar
+          </button>
+        </div>
+      ))}
     </div>
   )
 }

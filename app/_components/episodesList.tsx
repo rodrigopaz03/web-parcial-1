@@ -8,12 +8,12 @@ export interface Character {
 }
 
 export interface Episode {
-  air_date: string
   id: number
   name: string
   episode: string
-  characters: Character[]
+  air_date: string
   date: string
+  characters: Character[]
 }
 
 type ApiEpisode = {
@@ -35,42 +35,35 @@ export default async function EpisodesList() {
     cache: 'no-store',
   })
   const data = await response.json()
-  const data2: ApiEpisode[] = data.results as ApiEpisode[]
+  const data2: ApiEpisode[] = data.results
 
   const episodes: Episode[] = await Promise.all(
-    data2.map(async (episode: ApiEpisode) => {
+    data2.map(async (episode) => {
       const characters: Character[] = await Promise.all(
-        episode.characters
-          .slice(0, 5) 
-          .map(async (characterUrl: string) => {
-            const dataChar = await fetch(characterUrl, { cache: 'no-store' })
-            const char: ApiCharacter = await dataChar.json()
-            return {
-              id: char.id,
-              name: char.name,
-              image: char.image,
-            }
-          })
+        episode.characters.slice(0, 5).map(async (url) => {
+          const res = await fetch(url, { cache: 'no-store' })
+          const char: ApiCharacter = await res.json()
+          return { id: char.id, name: char.name, image: char.image }
+        })
       )
 
       return {
         id: episode.id,
         name: episode.name,
         episode: episode.episode,
-        characters,
-        date: episode.air_date,
         air_date: episode.air_date,
+        date: episode.air_date,
+        characters,
       }
     })
   )
 
   return (
     <div className="space-y-10">
-    
       <section>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {episodes.map((episode: Episode) => (
-            <EpisodeCard key={episode.id} {...episode} />
+          {episodes.map((ep) => (
+            <EpisodeCard key={ep.id} {...ep} />
           ))}
         </div>
       </section>

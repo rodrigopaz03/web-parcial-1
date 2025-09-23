@@ -3,8 +3,6 @@ import { useEffect, useState } from 'react'
 import { Episode } from './episodesList'
 import { toast } from 'sonner'
 
-
-
 export default function Favorites() {
   const [favorites, setFavorites] = useState<Episode[]>([])
 
@@ -20,18 +18,29 @@ export default function Favorites() {
     toast.info('Eliminado de favoritos')
   }
 
+  if (!favorites.length) {
+    return (
+      <div className="rounded-xl border border-zinc-200 bg-white p-4 text-sm text-zinc-500">
+        Aún no tienes favoritos.
+      </div>
+    )
+  }
+
   return (
-    <div className="border border-black">
-      <div className="space-y-2 p-4">
+    <div className="rounded-xl border border-zinc-200 bg-white">
+      <div className="divide-y">
         {favorites.map((fav) => (
           <div
             key={fav.id}
-            className="flex items-center justify-between border p-2 rounded"
+            className="flex items-center justify-between gap-4 p-3"
           >
-            <h2 className="text-lg">{fav.name}</h2>
+            <div>
+              <div className="font-medium">{fav.name}</div>
+              <div className="text-xs text-zinc-500">{fav.date}</div>
+            </div>
             <button
               onClick={() => removeFavorite(fav.id)}
-              className="px-2 py-1 bg-red-500"
+              className="rounded-lg bg-red-500 px-3 py-1.5 text-sm font-medium text-white hover:bg-red-600"
             >
               Eliminar
             </button>

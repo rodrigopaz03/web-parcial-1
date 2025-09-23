@@ -7,7 +7,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { toast } from 'sonner'
 
 const schema = z.object({
-  title: z.string().min(3).max(100),
+  title: z.string().min(6),
   characters: z.string().regex(/^\d+-\d+-\d+-\d+-\d+$/, {
   }),
 })
